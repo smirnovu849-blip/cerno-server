@@ -1,0 +1,16 @@
+{
+  "name": "cerno-server",
+  "version": "1.0.0",
+  "description": "Backend для сайта студии Cerno: приём заявок и панель администратора",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
