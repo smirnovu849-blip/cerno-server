@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cerno — панель администратора</title>
+<style>
+  :root{
+    --bg:#0e1117;--card:#161b24;--ink:#e8ecf3;--muted:#9aa5b5;
+    --accent:#5b8cff;--line:#232a37;--radius:14px;
+    --ok:#3ddc84;--err:#ff5c5c;--warn:#ffb84d;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-text-size-adjust:100%}
+  header{border-bottom:1px solid var(--line);background:rgba(14,17,23,.85);position:sticky;top:0;z-index:10}
+  .head{max-width:1100px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:60px;flex-wrap:wrap;gap:8px}
+  .logo{font-weight:700;font-size:18px}
+  .logo b{color:var(--accent)}
+  .head .links a{color:var(--accent);text-decoration:none;margin-left:16px;font-size:14px}
+  main{max-width:1100px;margin:0 auto;padding:24px 20px 60px}
+
+  .login{max-width:420px;margin:80px auto;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:30px}
+  .login h2{margin-bottom:16px}
+  .login input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:12px;font-size:15px;margin-bottom:14px}
+  .login button{width:100%;background:var(--accent);color:#0e1117;border:0;border-radius:10px;padding:13px;font-weight:700;font-size:15px;cursor:pointer}
+  .err{color:var(--err);margin-top:12px;font-size:14px}
+
+  .toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+  .toolbar h1{font-size:24px}
+  .toolbar .count{color:var(--muted);font-size:14px}
+  .summary{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 18px;min-width:110px}
+  .stat .n{font-size:24px;font-weight:800}
+  .stat .l{color:var(--muted);font-size:13px}
+  .stat.acc .n{color:var(--ok)} .stat.rej .n{color:var(--err)} .stat.pend .n{color:var(--warn)}
+
+  .app{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+  .app-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+  .app-head .who{font-weight:700;font-size:17px}
+  .app-head .role{color:var(--accent);font-size:14px}
+  .app-head .time{color:var(--muted);font-size:13px}
+  .badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:600}
+  .badge.pending{background:rgba(255,184,77,.15);color:var(--warn)}.badge.accepted{background:rgba(61,220,132,.15);color:var(--ok)}.badge.rejected{background:rgba(255,92,92,.15);color:var(--err)}.badge.question{background:rgba(91,140,255,.15);color:var(--accent)}
+  .app .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .app .fields .k{color:var(--muted);font-size:12px}
+  .app .fields .v{font-size:14px;word-break:break-word}
+  .note{background:rgba(91,140,255,.1);border:1px solid rgba(91,140,255,.3);border-radius:10px;padding:10px 14px;color:var(--accent);font-size:14px;margin-bottom:12px}
+  .actions{display:flex;gap:10px;flex-wrap:wrap}
+  .actions button{border:0;border-radius:10px;padding:10px 18px;font-weight:600;font-size:14px;cursor:pointer;color:#fff}
+  .actions .accept{background:var(--ok);color:#0c1a12}
+  .actions .reject{background:var(--err)}
+  .actions .question{background:var(--accent);color:#0c1220}
+  .actions .reset{background:transparent;border:1px solid var(--line)!important;color:var(--muted)}
+  .note-input{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .note-input input{flex:1;min-width:180px;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:9px 12px}
+  .empty{text-align:center;color:var(--muted);padding:50px 0;font-size:16px}
+  @media(max-width:600px){main{padding:16px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="head">
+    <div class="logo">cerno<b>.</b> / панель</div>
+    <div class="links">
+      <a href="/">Открыть сайт</a>
+      <a href="#" id="logoutLink" style="display:none">Выйти</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="login" id="loginBox">
+    <h2>Вход в панель</h2>
+    <input type="password" id="keyInput" placeholder="Ключ администратора">
+    <button id="loginBtn">Войти</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+
+  <div id="panel" style="display:none">
+    <div class="toolbar">
+      <h1>Заявки</h1>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="summary">
+      <div class="stat"><div class="n" id="sAll">0</div><div class="l">Всего</div></div>
+      <div class="stat pend"><div class="n" id="sPending">0</div><div class="l">На рассмотрении</div></div>
+      <div class="stat acc"><div class="n" id="sAccepted">0</div><div class="l">Принято</div></div>
+      <div class="stat rej"><div class="n" id="sRejected">0</div><div class="l">Отказано</div></div>
+    </div>
+    <div id="appList"></div>
+  </div>
+</main>
+
+<script>
+  var KEY = localStorage.getItem('cerno_admin_key') || '';
+  var list = [];
+  var order = ['pending','question','accepted','rejected'];
+
+  function showLogin(err){
+    document.getElementById('loginBox').style.display='block';
+    document.getElementById('panel').style.display='none';
+    document.getElementById('logoutLink').style.display='none';
+    document.getElementById('loginErr').textContent = err || '';
+  }
+  function showPanel(){
+    document.getElementById('loginBox').style.display='none';
+    document.getElementById('panel').style.display='block';
+    document.getElementById('logoutLink').style.display='inline';
+  }
+  function statusText(s){
+    return {pending:'На рассмотрении',accepted:'Принят',rejected:'Отказано',question:'Уточняем'}[s]||s;
+  }
+
+  function load(){
+    if(!KEY) return;
+    fetch('/api/admin/applications', { headers:{'x-admin-key':KEY} })
+      .then(function(r){
+        if(r.status===401) throw new Error('key');
+        return r.json();
+      })
+      .then(function(data){
+        list = data.applications;
+        render();
+        showPanel();
+      })
+      .catch(function(e){
+        if(e.message==='key') showLogin('Неверный ключ');
+        else showLogin('Ошибка загрузки: сервер не запущен?');
+      });
+  }
+
+  function render(){
+    var filtered = list.slice().sort(function(a,b){
+      return order.indexOf(a.status)-order.indexOf(b.status);
+    });
+
+    document.getElementById('count').textContent = 'Всего: ' + list.length;
+    document.getElementById('sAll').textContent = list.length;
+    document.getElementById('sPending').textContent = list.filter(function(x){return x.status==='pending'||x.status==='question'}).length;
+    document.getElementById('sAccepted').textContent = list.filter(function(x){return x.status==='accepted'}).length;
+    document.getElementById('sRejected').textContent = list.filter(function(x){return x.status==='rejected'}).length;
+
+    var box = document.getElementById('appList');
+    if(!filtered.length){
+      box.innerHTML = '<div class="empty">Пока нет заявок.</div>';
+      return;
+    }
+
+    box.innerHTML = filtered.map(function(a){
+      var esc = function(s){ return (s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); };
+      var flds = [
+        ['Фамилия', a.last_name], ['Имя', a.name], ['Возраст', a.age],
+        ['E-mail', a.email], ['ПК', a.pc], ['Должность', a.role]
+      ].map(function(f){
+        return '<div><div class="k">'+f[0]+'</div><div class="v">'+esc(f[1])+'</div></div>';
+      }).join('');
+
+      var noteHtml = a.note ? '<div class="note">Заметка: '+esc(a.note)+'</div>' : '';
+      var noteInput =
+        '<div class="note-input"><input type="text" placeholder="Заметка для заявителя (необязательно)" id="note_'+a.id+'">'+
+        '<button class="accept" onclick="applyNote(\''+a.id+'\')">Сохранить заметку</button></div>';
+
+      return '<div class="app">'+
+        '<div class="app-head">'+
+          '<span class="who">'+esc(a.last_name)+' '+esc(a.name)+'</span>'+
+          '<span class="role">'+esc(a.role)+'</span>'+
+          '<span class="badge '+a.status+'">'+statusText(a.status)+'</span>'+
+        '</div>'+
+        '<div class="fields">'+flds+'</div>'+
+        '<div class="fields"><div class="k">Опыт</div><div class="v" style="grid-column:1/-1;white-space:pre-line">'+esc(a.experience)+'</div></div>'+
+        noteHtml+
+        '<div class="actions">'+
+          '<button class="accept" onclick="set(\''+a.id+'\',\'accepted\')">✓ Принять</button>'+
+          '<button class="reject" onclick="set(\''+a.id+'\',\'rejected\')">✕ Отказать</button>'+
+          '<button class="question" onclick="set(\''+a.id+'\',\'question\')">? Опросить</button>'+
+          '<button class="reset" onclick="set(\''+a.id+'\',\'pending\')">Сбросить</button>'+
+        '</div>'+noteInput+'</div>';
+    }).join('');
+  }
+
+  function apiChange(id, payload, cb){
+    fetch('/api/admin/applications/'+id, {
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-admin-key':KEY},
+      body:JSON.stringify(payload)
+    })
+    .then(function(r){ return r.json().then(function(d){return {ok:r.ok, d:d};}); })
+    .then(function(o){
+      if(o.ok){ cb && cb(); load(); }
+      else alert(o.d.error || 'Ошибка');
+    });
+  }
+
+  function set(id, status){ apiChange(id, {status:status}); }
+  function applyNote(id){
+    var note = document.getElementById('note_'+id).value;
+    apiChange(id, {note:note, status:undefined}, function(){});
+  }
+
+  document.getElementById('loginBtn').addEventListener('click', function(){
+    var k = document.getElementById('keyInput').value.trim();
+    if(!k) return;
+    KEY = k;
+    localStorage.setItem('cerno_admin_key', k);
+    load();
+  });
+
+  document.getElementById('logoutLink').addEventListener('click', function(e){
+    e.preventDefault();
+    localStorage.removeItem('cerno_admin_key');
+    KEY='';
+    showLogin('');
+  });
+
+  window.set = set;
+  window.applyNote = applyNote;
+
+  if(KEY) load(); else showLogin('');
+</script>
+</body>
+</html>
