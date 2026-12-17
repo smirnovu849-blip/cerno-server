@@ -263,7 +263,17 @@
     if(!data || data.status==='unknown'){ sBadge.className='badge pending'; sBadge.textContent='Не найдено'; sMsg.textContent=NO_STATUS; return; }
     var def=STATUS_TEXT[data.status]||STATUS_TEXT.pending;
     sBadge.className='badge '+def[0]; sBadge.textContent=def[1];
-    sMsg.textContent=def[2]+(data.note?' '+data.note:'');
+    var txt=def[2]+(data.note?' '+data.note:'');
+    sMsg.innerHTML='';
+    var parts=txt.split(/(https?:\/\/[^\s<]+)/g);
+    parts.forEach(function(part){
+      if(/^https?:\/\//.test(part)){
+        var a=document.createElement('a');
+        a.href=part; a.textContent=part; a.target='_blank'; a.rel='noopener noreferrer';
+        a.style.color='#5b8cff'; a.style.textDecoration='underline';
+        sMsg.appendChild(a);
+      } else { sMsg.appendChild(document.createTextNode(part)); }
+    });
   }
 
   document.getElementById('checkBtn').addEventListener('click',function(){
