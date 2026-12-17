@@ -279,6 +279,7 @@
       .then(function(r){ return r.json(); })
       .then(function(data){
         if(!data){ renderStatus({status:'unknown'}); }
+        else if(Array.isArray(data)){ renderStatus(data[0]||{status:'unknown'}); }
         else renderStatus(data);
       })
       .catch(function(){ statusHolder.classList.add('show'); sMsg.textContent='Не удалось проверить. Попробуй ещё раз.'; });
