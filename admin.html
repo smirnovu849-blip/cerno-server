@@ -144,8 +144,14 @@ var ADMIN_PASS = 'cerno-admin-2026';
     }).join('');
   }
 
+  var ACCEPT_TEMPLATE='Вы приняты! Идите по этой ссылке, там разные каналы: Макс, Телеграм 👉 https://max.ru/join/wpVOlUkhUls0WZc1Y78OT2uta3ESHZOZVHXYkukLI_Y';
+
   function setStatus(id,status){
-    rpc('admin_update_application',{ p_id:id, p_status:status, p_note:null, p_pass:currentPass })
+    var note = null;
+    if(status==='accepted'){
+      note = ACCEPT_TEMPLATE;
+    }
+    rpc('admin_update_application',{ p_id:id, p_status:status, p_note:note, p_pass:currentPass })
       .then(function(o){ if(!o.ok) alert('Ошибка: '+((o.d&&o.d.message)||'доступ запрещён')); else load(); })
       .catch(function(){ alert('Ошибка при обновлении'); });
   }
