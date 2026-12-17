@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cerno — студия программирования</title>
+<style>
+  :root{
+    --bg:#0e1117;--card:#161b24;--ink:#e8ecf3;--muted:#9aa5b5;
+    --accent:#5b8cff;--accent-soft:#1c2740;--line:#232a37;--radius:16px;
+    --ok:#3ddc84;--err:#ff5c5c;--warn:#ffb84d;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  header{border-bottom:1px solid var(--line);background:rgba(14,17,23,.85);backdrop-filter:blur(8px);position:sticky;top:0;z-index:10}
+  nav{display:flex;align-items:center;justify-content:space-between;height:64px;flex-wrap:wrap;gap:8px}
+  .logo{font-weight:700;font-size:20px;letter-spacing:.3px}.logo b{color:var(--accent)}
+  nav ul{display:flex;gap:20px;list-style:none;flex-wrap:wrap}
+  nav a{color:var(--muted);text-decoration:none;font-size:15px}nav a:hover{color:var(--accent)}
+
+  .hero{padding:72px 0 52px;text-align:center}
+  .hero .tag{display:inline-block;background:var(--accent-soft);color:var(--accent);padding:5px 14px;border-radius:999px;font-size:13px;font-weight:600;margin-bottom:20px}
+  .hero h1{font-size:46px;font-weight:800;letter-spacing:-1px}.hero h1 span{color:var(--accent)}
+  .hero p{max-width:560px;margin:18px auto 0;color:var(--muted);font-size:18px}
+
+  .status-holder{max-width:440px;margin:26px auto 0;display:none}.status-holder.show{display:block}
+  .status-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+  .status-card h4{margin-bottom:10px;font-size:16px}
+  .badge{display:inline-block;padding:5px 14px;border-radius:999px;font-size:14px;font-weight:600}
+  .badge.pending{background:rgba(255,184,77,.15);color:var(--warn)}.badge.accepted{background:rgba(61,220,132,.15);color:var(--ok)}.badge.rejected{background:rgba(255,92,92,.15);color:var(--err)}.badge.question{background:rgba(91,140,255,.15);color:var(--accent)}
+  .status-card .msg{margin-top:10px;color:var(--muted);font-size:14px}
+  .status-card .chk{margin-top:14px;display:flex;gap:8px}
+  .status-card .chk input{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:10px 12px;font-family:inherit}
+  .status-card .chk button{background:var(--accent);color:#0e1117;border:0;border-radius:10px;padding:0 18px;font-weight:600;cursor:pointer}
+
+  section{padding:32px 0 8px}
+  .sec-head{margin-bottom:28px}.sec-head .kicker{color:var(--accent);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:1px}.sec-head h2{font-size:30px;font-weight:700;margin-top:6px}.sec-head .sub{color:var(--muted);margin-top:6px}
+  .team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;display:flex;flex-direction:column;gap:14px;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease;text-align:left;font:inherit;color:inherit;width:100%}
+  .card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.35);border-color:var(--accent)}
+  .card .emoji{font-size:34px}.card h3{font-size:20px;font-weight:700}.card .role{color:var(--accent);font-weight:600;font-size:14px}.card p{color:var(--muted);font-size:14.5px;flex:1}.card .hint{margin-top:8px;font-size:13px;color:var(--accent);font-weight:600}
+  .share{display:flex;align-items:baseline;justify-content:space-between;border-top:1px dashed var(--line);padding-top:14px;margin-top:4px}
+  .share .lbl{color:var(--muted);font-size:13px}.share .val{font-weight:800;font-size:22px;color:var(--accent)}.share .val small{font-size:13px;font-weight:600}
+  .total{margin-top:24px;background:var(--accent);color:#0e1117;border-radius:var(--radius);padding:18px 26px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.total b{font-size:20px}.total .tval{font-size:24px;font-weight:800}
+
+  .apply{text-align:center;padding:52px 0 60px}.apply h2{font-size:30px;font-weight:700;margin-bottom:12px}.apply p{color:var(--muted);max-width:520px;margin:0 auto 28px}
+  .btn{display:inline-block;background:var(--accent);color:#0e1117;text-decoration:none;padding:14px 36px;border-radius:999px;font-weight:600;font-size:16px;border:0;cursor:pointer;font-family:inherit;transition:opacity .15s}.btn:hover{opacity:.86}.btn:disabled{opacity:.6;cursor:not-allowed}
+  footer{border-top:1px solid var(--line);padding:28px 0;text-align:center;color:var(--muted);font-size:14px}
+
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}.overlay.open{opacity:1;pointer-events:auto}
+  .modal{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);width:100%;max-width:480px;padding:30px;max-height:92vh;overflow:auto}
+  .modal h3{font-size:22px;margin-bottom:4px}.modal .sub{color:var(--muted);font-size:14px;margin-bottom:20px}
+  .field{margin-bottom:15px}.field label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+  .field input[type=text],.field input[type=number],.field input[type=email],.field textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:11px 13px;font-size:15px;font-family:inherit}
+  .field input:focus,.field textarea:focus{outline:none;border-color:var(--accent)}
+  .field textarea{resize:vertical;min-height:74px}
+  .radio-row{display:flex;gap:12px;flex-wrap:wrap}.radio-row label{display:flex;align-items:center;gap:8px;font-weight:500;font-size:15px;cursor:pointer;padding:8px 14px;border:1px solid var(--line);border-radius:10px}.radio-row input{margin:0;accent-color:var(--accent)}
+  .check-row{display:flex;align-items:flex-start;gap:10px;cursor:pointer}.check-row input{accent-color:var(--accent);margin-top:4px;width:18px;height:18px}.check-row .txt{color:var(--muted);font-size:13.5px}
+  .ndabox{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:14px;font-size:13px;color:var(--muted);background:var(--bg)}.ndabox details summary{cursor:pointer;color:var(--accent);font-weight:600}.ndabox p{margin-top:10px;white-space:pre-line}
+  .modal .actions{display:flex;gap:12px;margin-top:20px}.modal .actions .btn{flex:1;text-align:center}.modal .cancel{background:transparent;color:var(--muted);border:1px solid var(--line)!important}.modal .cancel:hover{border-color:var(--muted)!important}
+  .form-status{padding:12px 14px;border-radius:10px;margin-top:16px;font-size:14px;display:none}
+  .form-status.ok{display:block;background:rgba(61,220,132,.12);color:var(--ok);border:1px solid rgba(61,220,132,.4)}
+  .form-status.err{display:block;background:rgba(255,92,92,.12);color:var(--err);border:1px solid rgba(255,92,92,.4)}
+
+  .support{border-top:1px solid var(--line);padding:56px 0;display:grid;grid-template-columns:1.2fr 1fr;gap:32px;align-items:start}
+  .support h2{font-size:30px;font-weight:700;margin-bottom:12px}.support p{color:var(--muted);margin-bottom:22px}
+  .support-item{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--line);border-radius:12px;margin-bottom:12px;background:var(--card)}.support-item .ic{font-size:24px}.support-item .t{font-weight:600}.support-item .d{color:var(--muted);font-size:13.5px}.support-item a{color:var(--accent);text-decoration:none}
+
+  @media(max-width:700px){.hero h1{font-size:32px}nav{height:auto;padding:12px 0;gap:8px}nav ul{gap:14px}.support{grid-template-columns:1fr}.field textarea{min-height:100px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <div class="logo">cerno<b>.</b></div>
+      <ul>
+        <li><a href="#team">Команда</a></li>
+        <li><a href="#apply">Вступить</a></li>
+        <li><a href="#support">Поддержка</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="tag">Открыт набор в команду</span>
+    <h1>Студия программирования <span>cerno</span></h1>
+    <p>Собираем сильную команду разработчиков. Нажми на должность — заполни анкету, и заявка сохранится в студии.</p>
+
+    <div class="status-holder" id="statusHolder">
+      <div class="status-card">
+        <h4>Статус твоей заявки</h4>
+        <span class="badge" id="sBadge"></span>
+        <div class="msg" id="sMsg"></div>
+        <div class="chk">
+          <input type="email" id="checkEmail" placeholder="Твой e-mail">
+          <button id="checkBtn">Проверить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="team">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Команда</div>
+      <h2>Должности и их доля</h2>
+      <div class="sub">Нажми на карточку, чтобы подать заявку. После подачи сможешь проверять статус.</div>
+    </div>
+    <div class="team-grid">
+
+      <button class="card" data-role="Frontend-разработчик" data-emoji="💻">
+        <div class="emoji">💻</div><h3>Frontend-разработчик</h3><div class="role">Интерфейсы и UX</div>
+        <p>Вёрстка, React/JS, анимации. Отвечает за то, чтобы продукт выглядел и работал идеально.</p>
+        <div class="share"><span class="lbl">Доля от выручки</span><span class="val">25<small>%</small></span></div><div class="hint">→ Подать заявку</div>
+      </button>
+
+      <button class="card" data-role="Backend-разработчик" data-emoji="⚙️">
+        <div class="emoji">⚙️</div><h3>Backend-разработчик</h3><div class="role">Сервер и данные</div>
+        <p>API, базы данных, архитектура. Строит надёжный фундамент каждого продукта.</p>
+        <div class="share"><span class="lbl">Доля от выручки</span><span class="val">25<small>%</small></span></div><div class="hint">→ Подать заявку</div>
+      </button>
+
+      <button class="card" data-role="Дизайнер" data-emoji="🎨">
+        <div class="emoji">🎨</div><h3>Дизайнер</h3><div class="role">UI/UX, фирменный стиль</div>
+        <p>Продумывает внешний вид, удобство и бренд. Превращает идею в понятный интерфейс.</p>
+        <div class="share"><span class="lbl">Доля от выручки</span><span class="val">15<small>%</small></span></div><div class="hint">→ Подать заявку</div>
+      </button>
+
+      <button class="card" data-role="Тестировщик (QA)" data-emoji="🧪">
+        <div class="emoji">🧪</div><h3>Тестировщик (QA)</h3><div class="role">Качество продукта</div>
+        <p>Ищет баги, пишет чек-листы, следит за стабильностью релизов до и после запуска.</p>
+        <div class="share"><span class="lbl">Доля от выручки</span><span class="val">15<small>%</small></span></div><div class="hint">→ Подать заявку</div>
+      </button>
+
+      <button class="card" data-role="Проект-менеджер" data-emoji="📋">
+        <div class="emoji">📋</div><h3>Проект-менеджер</h3><div class="role">Управление проектами</div>
+        <p>Выстраивает процессы, сроки и коммуникацию с клиентами. Ведёт проект от старта до релиза.</p>
+        <div class="share"><span class="lbl">Доля от выручки</span><span class="val">10<small>%</small></span></div><div class="hint">→ Подать заявку</div>
+      </button>
+
+      <button class="card" data-role="Другая (по договорённости)" data-emoji="✉️" style="border-style:dashed">
+        <div class="emoji">✉️</div><h3>Твоя должность?</h3><div class="role">Свободная вакансия</div>
+        <p>Не нашёл себя в списке? Нажми и напиши, чем можешь быть полезен.</p>
+        <div class="share"><span class="lbl">Доля от выручки</span><span class="val">по договорённости</span></div><div class="hint">→ Подать заявку</div>
+      </button>
+
+    </div>
+    <div class="total"><b>Суммарная доля распределяется между активной командой</b><span class="tval">100%</span></div>
+  </div>
+</section>
+
+<section class="apply" id="apply">
+  <div class="wrap">
+    <h2>Готов подать заявку?</h2>
+    <p>Нажми на должность выше или открой анкету сразу. Укажи свой e-mail — по нему проверишь статус в любой момент.</p>
+    <button class="btn" id="openAny">Открыть анкету</button>
+  </div>
+</section>
+
+<section id="support">
+  <div class="wrap support">
+    <div>
+      <h2>Поддержка</h2>
+      <p>Вопросы про вступление, условия и сотрудничество — пиши нам, всегда на связи.</p>
+      <div class="support-item"><div class="ic">📧</div><div><div class="t">Почта студии</div><div class="d"><a href="mailto:smirnovu849@mail.ru">smirnovu849@mail.ru</a></div></div></div>
+      <div class="support-item"><div class="ic">✉️</div><div><div class="t">Подать заявку</div><div class="d">Через анкету на этой странице</div></div></div>
+    </div>
+    <div style="border:1px solid var(--line);border-radius:14px;padding:22px;background:var(--card)">
+      <h3 style="margin-bottom:10px">Как проходит отбор</h3>
+      <ul style="color:var(--muted);font-size:14.5px;padding-left:18px;display:grid;gap:8px">
+        <li>Ты отправляешь анкету</li>
+        <li>Студия рассматривает и меняет статус</li>
+        <li>Ты проверяешь статус по своему e-mail на сайте</li>
+        <li>Если принят — подписываем неразглашение и начинаем</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap">© 2026 студия программирования cerno. Сделано с ❤ командой и для команды.</div></footer>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div style="font-size:34px" id="mEmoji">💻</div>
+    <h3 id="mRole">Должность</h3>
+    <div class="sub">Заполни анкету — заявка сохранится в студии.</div>
+    <form id="appForm">
+      <div class="field"><label for="f_name">Имя</label><input type="text" id="f_name" required placeholder="Иван"></div>
+      <div class="field"><label for="f_last">Фамилия</label><input type="text" id="f_last" required placeholder="Иванов"></div>
+      <div class="field"><label for="f_age">Возраст</label><input type="number" id="f_age" required min="1" max="120" placeholder="18"></div>
+      <div class="field"><label for="f_email">Твой e-mail</label><input type="email" id="f_email" required placeholder="tvoi@mail.ru"></div>
+      <div class="field"><label>Есть ли ПК?</label><div class="radio-row"><label><input type="radio" name="pc" value="Есть ПК" required> Да, есть ПК</label><label><input type="radio" name="pc" value="Нет ПК"> Нет</label></div></div>
+      <div class="field"><label for="f_exp">Опыт</label><textarea id="f_exp" required placeholder="Расскажи, что умеешь, чем занимался, какие есть навыки"></textarea></div>
+      <div class="field">
+        <label>Соглашение о неразглашении</label>
+        <div class="ndabox"><details><summary>Прочитать условия неразглашения</summary><p>СОГЛАШЕНИЕ О НЕРАЗГЛАШЕНИИ (NDA)
+студии программирования cerno
+
+1. Участник обязуется не разглашать третьим лицам внутреннюю информацию студии: планы проектов, код, доходы, состав команды, условия участия и долей, переписку.
+2. Информацией участника считается любая информация о студии, полученная в процессе подачи заявки, собеседования или работы, которая явно не является публичной.
+3. Разглашение возможно только с письменного согласия руководителя студии.
+4. Обязуюсь использовать полученную информацию исключительно для участия в проектах студии.
+5. Соглашение действует бессрочно, в том числе после прекращения участия в команде.
+6. За нарушение условий участник может быть исключён из команды без выплат.</p></details></div>
+        <label class="check-row" style="margin-top:10px"><input type="checkbox" id="f_nda" required><span class="txt">Я согласен с условиями соглашения о неразглашении</span></label>
+      </div>
+      <div class="form-status" id="formStatus"></div>
+      <div class="actions">
+        <button type="button" class="btn cancel" id="cancelBtn">Отмена</button>
+        <button type="submit" class="btn" id="sendBtn">Отправить заявку</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // ==== Настройки Supabase ====
+  var SUPABASE_URL = 'https://wwzrtqoueocnnaezkqhb.supabase.co';
+  var SUPABASE_TABLE = 'applications';
+  // anon key (публичный, безопасен для браузера) — подставь при необходимости ниже
+  var SUPABASE_KEY = 'sb_publishable_8E7pQ5Fjog3Oea_DKvVLwg_i4-qjIbw';
+
+  var overlay=document.getElementById('overlay');
+  var form=document.getElementById('appForm');
+  var statusEl=document.getElementById('formStatus');
+  var roleTitle=document.getElementById('mRole');
+  var roleEmoji=document.getElementById('mEmoji');
+  var sendBtn=document.getElementById('sendBtn');
+  var currentRole='';
+  var statusHolder=document.getElementById('statusHolder');
+  var sBadge=document.getElementById('sBadge'), sMsg=document.getElementById('sMsg');
+
+  var STATUS_TEXT={
+    pending:['pending','На рассмотрении','Заявка принята, мы её рассматриваем.'],
+    accepted:['accepted','Принят!','Поздравляем! Ты принят в команду Cerno.'],
+    rejected:['rejected','Отказано','К сожалению, в этот раз мы не можем тебя принять.'],
+    question:['question','Уточняем','Студия задала тебе вопрос — жди связи или напиши нам.']
+  };
+  var NO_STATUS='Заявка не найдена. Проверь e-mail или подай анкету.';
+
+  function openForm(role,emoji){ currentRole=role||'Студия Cerno'; roleTitle.textContent=currentRole; roleEmoji.textContent=emoji||'✉️'; form.reset(); statusEl.className='form-status'; overlay.classList.add('open'); }
+  function closeForm(){ overlay.classList.remove('open'); }
+  function showStatus(type,text){ statusEl.textContent=text; statusEl.className='form-status '+type; }
+
+  document.querySelectorAll('.card').forEach(function(card){
+    card.addEventListener('click',function(){ openForm(card.getAttribute('data-role'),card.getAttribute('data-emoji')); });
+  });
+  document.getElementById('openAny').addEventListener('click',function(){ openForm('Студия Cerno','✉️'); });
+  document.getElementById('cancelBtn').addEventListener('click',closeForm);
+  overlay.addEventListener('click',function(e){ if(e.target===overlay) closeForm(); });
+
+  function headers(token){ return { 'apikey': token, 'Authorization':'Bearer '+token, 'Content-Type':'application/json', 'Prefer':'return=representation' }; }
+
+  function renderStatus(data){
+    statusHolder.classList.add('show');
+    if(!data || data.status==='unknown'){ sBadge.className='badge pending'; sBadge.textContent='Не найдено'; sMsg.textContent=NO_STATUS; return; }
+    var def=STATUS_TEXT[data.status]||STATUS_TEXT.pending;
+    sBadge.className='badge '+def[0]; sBadge.textContent=def[1];
+    sMsg.textContent=def[2]+(data.note?' '+data.note:'');
+  }
+
+  document.getElementById('checkBtn').addEventListener('click',function(){
+    var email=document.getElementById('checkEmail').value.trim();
+    if(!email){ sMsg.textContent='Введи e-mail.'; statusHolder.classList.add('show'); return; }
+    if(!SUPABASE_KEY || SUPABASE_KEY.indexOf('ВСТАВЬ')===0){ sMsg.textContent='Сайт ещё не настроен (нет ключа Supabase).'; statusHolder.classList.add('show'); return; }
+    // Безопасная проверка статуса: только по своему email через функцию RPC
+    fetch(SUPABASE_URL+'/rest/v1/rpc/get_application_status',{
+      method:'POST',
+      headers:{ 'apikey':SUPABASE_KEY, 'Authorization':'Bearer '+SUPABASE_KEY, 'Content-Type':'application/json' },
+      body: JSON.stringify({ p_email: email })
+    })
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        if(!data){ renderStatus({status:'unknown'}); }
+        else renderStatus(data);
+      })
+      .catch(function(){ statusHolder.classList.add('show'); sMsg.textContent='Не удалось проверить. Попробуй ещё раз.'; });
+  });
+
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(!document.getElementById('f_nda').checked){ showStatus('err','Нужно согласиться с условиями неразглашения.'); return; }
+    if(!SUPABASE_KEY || SUPABASE_KEY.indexOf('ВСТАВЬ')===0){ showStatus('err','Сайт ещё не настроен.'); return; }
+    var row={
+      id: Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+      name: document.getElementById('f_name').value.trim(),
+      last_name: document.getElementById('f_last').value.trim(),
+      age: document.getElementById('f_age').value.trim(),
+      email: document.getElementById('f_email').value.trim().toLowerCase(),
+      pc: (document.querySelector('input[name=pc]:checked')||{}).value||'',
+      experience: document.getElementById('f_exp').value.trim(),
+      role: currentRole,
+      status:'pending',
+      note:null
+    };
+    sendBtn.disabled=true; sendBtn.textContent='Отправляем…'; showStatus('ok','Отправляем заявку…');
+    fetch(SUPABASE_URL+'/rest/v1/'+SUPABASE_TABLE,{ method:'POST', headers:headers(SUPABASE_KEY), body:JSON.stringify(row) })
+      .then(function(r){ return r.json().then(function(d){ return {ok:r.ok,d:d}; }); })
+      .then(function(o){
+        if(o.ok){ showStatus('ok','✅ Заявка отправлена! Проверяй статус по e-mail: '+row.email); setTimeout(closeForm,1200); }
+        else showStatus('err',(o.d && o.d.message)||'Не удалось отправить заявку.');
+      })
+      .catch(function(){ showStatus('err','Не удалось отправить. Проверь интернет.'); })
+      .finally(function(){ sendBtn.disabled=false; sendBtn.textContent='Отправить заявку'; });
+  });
+</script>
+</body>
+</html>
